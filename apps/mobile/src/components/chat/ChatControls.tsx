@@ -69,8 +69,9 @@ export function ChatControls({
 
   return (
     <View style={styles.container}>
-      <View style={styles.controlRail}>
+      <View style={styles.controlGroup}>
         <RuntimeModeButton option={selectedRuntimeOption} onPress={() => openPicker("runtime")} />
+        <View style={styles.divider} />
         {isModelDetailExpanded ? (
           <>
             <ModelButton
@@ -542,21 +543,30 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     minWidth: 0,
   },
-  controlRail: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: 5,
-    height: 30,
-    justifyContent: "flex-start",
-    minWidth: 0,
-    width: "100%",
-  },
-  controlButton: {
+  controlGroup: {
     alignItems: "center",
     backgroundColor: "rgba(255, 255, 255, 0.04)",
     borderColor: "rgba(255, 255, 255, 0.09)",
-    borderRadius: 12,
+    borderRadius: 14,
     borderWidth: 1,
+    flexDirection: "row",
+    gap: 2,
+    height: 27,
+    justifyContent: "flex-start",
+    minWidth: 0,
+    paddingHorizontal: 3,
+    width: "100%",
+  },
+  divider: {
+    backgroundColor: "rgba(255, 255, 255, 0.1)",
+    flexShrink: 0,
+    height: 15,
+    marginHorizontal: 2,
+    width: 1,
+  },
+  controlButton: {
+    alignItems: "center",
+    borderRadius: 10,
     flexShrink: 0,
     height: 23,
     justifyContent: "center",
@@ -567,10 +577,7 @@ const styles = StyleSheet.create({
   },
   detailToggleButton: {
     alignItems: "center",
-    backgroundColor: "rgba(255, 255, 255, 0.04)",
-    borderColor: "rgba(255, 255, 255, 0.09)",
-    borderRadius: 12,
-    borderWidth: 1,
+    borderRadius: 10,
     flexShrink: 0,
     height: 23,
     justifyContent: "center",
