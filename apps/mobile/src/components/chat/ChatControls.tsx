@@ -43,6 +43,7 @@ export function ChatControls({
   selectedServiceTier?: string;
 }) {
   const [activePicker, setActivePicker] = useState<"model" | "runtime" | undefined>();
+  const [isModelDetailExpanded, setModelDetailExpanded] = useState(false);
   const activeModel = models.find((model) => model.model === selectedModel) ?? models[0];
   const fastServiceTier = fastServiceTierForModel(activeModel);
   const isFastModeEnabled = Boolean(fastServiceTier && selectedServiceTier === fastServiceTier.id);
@@ -70,12 +71,27 @@ export function ChatControls({
     <View style={styles.container}>
       <View style={styles.controlRail}>
         <RuntimeModeButton option={selectedRuntimeOption} onPress={() => openPicker("runtime")} />
-        <ModelButton
-          disabled={modelOptions.length === 0}
-          isFastModeEnabled={isFastModeEnabled}
-          label={modelLabel}
-          onPress={() => openPicker("model")}
-        />
+        {isModelDetailExpanded ? (
+          <>
+            <ModelButton
+              disabled={modelOptions.length === 0}
+              isFastModeEnabled={isFastModeEnabled}
+              label={modelLabel}
+              onPress={() => openPicker("model")}
+            />
+            <ModelDetailToggle
+              accessibilityLabel="Hide model details"
+              icon="x"
+              onPress={() => setModelDetailExpanded(false)}
+            />
+          </>
+        ) : (
+          <ModelDetailToggle
+            accessibilityLabel={`Show model details, currently ${modelLabel}`}
+            icon="model"
+            onPress={() => setModelDetailExpanded(true)}
+          />
+        )}
       </View>
       <OptionSheet
         activePicker={activePicker}
@@ -146,6 +162,28 @@ function ModelButton({
       textAlign="center"
       tintColor={isFastModeEnabled ? "rgba(255, 214, 102, 0.9)" : undefined}
     />
+  );
+}
+
+function ModelDetailToggle({
+  accessibilityLabel,
+  icon,
+  onPress,
+}: {
+  accessibilityLabel: string;
+  icon: AppIconName;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessible
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+      style={({ pressed }) => [styles.detailToggleButton, pressed && styles.pressed]}
+    >
+      <Icon name={icon} size={12} strokeWidth={1.9} tintColor="rgba(243, 244, 246, 0.72)" />
+    </Pressable>
   );
 }
 
@@ -526,6 +564,17 @@ const styles = StyleSheet.create({
   },
   runtimeButton: {
     flexShrink: 0,
+  },
+  detailToggleButton: {
+    alignItems: "center",
+    backgroundColor: "rgba(255, 255, 255, 0.04)",
+    borderColor: "rgba(255, 255, 255, 0.09)",
+    borderRadius: 12,
+    borderWidth: 1,
+    flexShrink: 0,
+    height: 23,
+    justifyContent: "center",
+    width: 23,
   },
   modelButton: {
     flexShrink: 1,
