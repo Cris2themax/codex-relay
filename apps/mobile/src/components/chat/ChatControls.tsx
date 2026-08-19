@@ -43,6 +43,7 @@ export function ChatControls({
   selectedServiceTier?: string;
 }) {
   const [activePicker, setActivePicker] = useState<"model" | "runtime" | undefined>();
+  const [isModelDetailExpanded, setModelDetailExpanded] = useState(false);
   const activeModel = models.find((model) => model.model === selectedModel) ?? models[0];
   const fastServiceTier = fastServiceTierForModel(activeModel);
   const isFastModeEnabled = Boolean(fastServiceTier && selectedServiceTier === fastServiceTier.id);
@@ -68,14 +69,35 @@ export function ChatControls({
 
   return (
     <View style={styles.container}>
-      <View style={styles.controlRail}>
+      <View style={styles.controlGroup}>
         <RuntimeModeButton option={selectedRuntimeOption} onPress={() => openPicker("runtime")} />
-        <ModelButton
-          disabled={modelOptions.length === 0}
-          isFastModeEnabled={isFastModeEnabled}
-          label={modelLabel}
-          onPress={() => openPicker("model")}
-        />
+        <View style={styles.divider} />
+        {isModelDetailExpanded ? (
+          <>
+            <ModelButton
+              disabled={modelOptions.length === 0}
+              isFastModeEnabled={isFastModeEnabled}
+              label={modelLabel}
+              onPress={() => openPicker("model")}
+            />
+            <ModelDetailToggle
+              accessibilityLabel="Hide model details"
+              icon="x"
+              onPress={() => setModelDetailExpanded(false)}
+            />
+          </>
+        ) : (
+          <ModelDetailToggle
+            accessibilityLabel={
+              isFastModeEnabled
+                ? `Show model details, currently ${modelLabel}, fast mode on`
+                : `Show model details, currently ${modelLabel}`
+            }
+            icon={isFastModeEnabled ? "fast" : "model"}
+            isFastModeEnabled={isFastModeEnabled}
+            onPress={() => setModelDetailExpanded(true)}
+          />
+        )}
       </View>
       <OptionSheet
         activePicker={activePicker}
@@ -146,6 +168,35 @@ function ModelButton({
       textAlign="center"
       tintColor={isFastModeEnabled ? "rgba(255, 214, 102, 0.9)" : undefined}
     />
+  );
+}
+
+function ModelDetailToggle({
+  accessibilityLabel,
+  icon,
+  isFastModeEnabled,
+  onPress,
+}: {
+  accessibilityLabel: string;
+  icon: AppIconName;
+  isFastModeEnabled?: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessible
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+      style={({ pressed }) => [styles.detailToggleButton, pressed && styles.pressed]}
+    >
+      <Icon
+        name={icon}
+        size={12}
+        strokeWidth={1.9}
+        tintColor={isFastModeEnabled ? "rgba(255, 214, 102, 0.9)" : "rgba(243, 244, 246, 0.72)"}
+      />
+    </Pressable>
   );
 }
 
@@ -504,21 +555,30 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     minWidth: 0,
   },
-  controlRail: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: 5,
-    height: 30,
-    justifyContent: "flex-start",
-    minWidth: 0,
-    width: "100%",
-  },
-  controlButton: {
+  controlGroup: {
     alignItems: "center",
     backgroundColor: "rgba(255, 255, 255, 0.04)",
     borderColor: "rgba(255, 255, 255, 0.09)",
-    borderRadius: 12,
+    borderRadius: 14,
     borderWidth: 1,
+    flexDirection: "row",
+    gap: 2,
+    height: 27,
+    justifyContent: "flex-start",
+    minWidth: 0,
+    paddingHorizontal: 3,
+    width: "100%",
+  },
+  divider: {
+    backgroundColor: "rgba(255, 255, 255, 0.1)",
+    flexShrink: 0,
+    height: 15,
+    marginHorizontal: 2,
+    width: 1,
+  },
+  controlButton: {
+    alignItems: "center",
+    borderRadius: 10,
     flexShrink: 0,
     height: 23,
     justifyContent: "center",
@@ -526,6 +586,14 @@ const styles = StyleSheet.create({
   },
   runtimeButton: {
     flexShrink: 0,
+  },
+  detailToggleButton: {
+    alignItems: "center",
+    borderRadius: 10,
+    flexShrink: 0,
+    height: 23,
+    justifyContent: "center",
+    width: 23,
   },
   modelButton: {
     flexShrink: 1,
