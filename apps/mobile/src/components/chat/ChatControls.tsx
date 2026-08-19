@@ -88,8 +88,13 @@ export function ChatControls({
           </>
         ) : (
           <ModelDetailToggle
-            accessibilityLabel={`Show model details, currently ${modelLabel}`}
-            icon="model"
+            accessibilityLabel={
+              isFastModeEnabled
+                ? `Show model details, currently ${modelLabel}, fast mode on`
+                : `Show model details, currently ${modelLabel}`
+            }
+            icon={isFastModeEnabled ? "fast" : "model"}
+            isFastModeEnabled={isFastModeEnabled}
             onPress={() => setModelDetailExpanded(true)}
           />
         )}
@@ -169,10 +174,12 @@ function ModelButton({
 function ModelDetailToggle({
   accessibilityLabel,
   icon,
+  isFastModeEnabled,
   onPress,
 }: {
   accessibilityLabel: string;
   icon: AppIconName;
+  isFastModeEnabled?: boolean;
   onPress: () => void;
 }) {
   return (
@@ -183,7 +190,12 @@ function ModelDetailToggle({
       onPress={onPress}
       style={({ pressed }) => [styles.detailToggleButton, pressed && styles.pressed]}
     >
-      <Icon name={icon} size={12} strokeWidth={1.9} tintColor="rgba(243, 244, 246, 0.72)" />
+      <Icon
+        name={icon}
+        size={12}
+        strokeWidth={1.9}
+        tintColor={isFastModeEnabled ? "rgba(255, 214, 102, 0.9)" : "rgba(243, 244, 246, 0.72)"}
+      />
     </Pressable>
   );
 }
